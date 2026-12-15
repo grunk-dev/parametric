@@ -2,18 +2,31 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-[workspace]
-name = "grunk"
-version = "0.5.0"
-authors = ["Jan Kleienrt <jan.kleinert@dlr.de>"]
+[project]
+name = "parametric"
+version = "0.3.5"
+description = "A C++ library for parametric lazy evaluation of functions"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+urls = { "homepage" = "https://github.com/grunk-dev/parametric" }
+authors = [
+    { name = "Jan Kleinert", email = "jan.kleinert@dlr.de" },
+]
+
+
+##############################################################
+# Pixi configuration for dependency management and task execution.
+##############################################################
+
+[tool.pixi.workspace]
 platforms = ["win-64", "linux-64", "osx-64"]
 channels = ["conda-forge"]
 
-[feature.base.dependencies]
+[tool.pixi.feature.base.dependencies]
 cmake = "*"
 ninja = "*"
 
-[feature.docs.dependencies]
+[tool.pixi.feature.docs.dependencies]
 doxygen = "*"
 sphinx = "*"
 sphinx_rtd_theme = "*"
@@ -24,18 +37,18 @@ jinja2 = "<3.1"
 standard-imghdr = "*"
 docutils = "<0.21"
 
-[feature.tools]
+[tool.pixi.feature.tools]
 dependencies = { python = "*" }
 pypi-dependencies = { reuse = "*", cffconvert = "*" }
 
-[environments]
+[tool.pixi.environments]
 "default" = ["base"]
 "docs" = ["base", "docs"]
 "tools" = ["base", "tools"]
 
-[tasks]
+[tool.pixi.tasks]
 configure = { cmd = [
-    "cmake", 
+    "cmake",
     "-G", "Ninja",
     "-S", ".",
     "-B", "build",
@@ -52,9 +65,8 @@ build = { cmd = "cmake --build . {{ extra_args }}", cwd = "build", args= [ { "ar
 install = { cmd = "cmake --build . --target install {{ extra_args }}", cwd = "build", args= [ { "arg" = "extra_args", "default" = "-j"}] }
 test = { cmd = "./runUnitTests", cwd = "build/tests/" }
 
-#_reuse = { cmd = "reuse lint" }
 _reuse = { cmd = "reuse {{ sub_cmd }}",args = [ { "arg" = "sub_cmd", "default" = "lint"} ] }
 
-[tasks.reuse]
+[tool.pixi.tasks.reuse]
 args = [ { "arg" = "sub_cmd", "default" = "lint"} ]
 depends-on = [{ task = "_reuse", environment="tools", args = ["{{sub_cmd}}"] }]
